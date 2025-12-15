@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Pryzen - Premium NFT Marketplace</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#fdb930",
+                        "primary-glow": "#ffae00",
+                        "background-light": "#f8f7f5",
+                        "background-dark": "#0A0A0A",
+                        "surface-dark": "#131313",
+                        "accent-dark": "#1A1209",
+                        "navy-dark": "#0D1B2A",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"],
+                        "body": ["Space Grotesk", "sans-serif"],
+                    },
+                    backgroundImage: {
+                        'hero-gradient': 'linear-gradient(180deg, #1A1209 0%, #0A0A0A 100%)',
+                        'card-gradient': 'linear-gradient(145deg, rgba(255,215,0,0.1) 0%, rgba(13,27,42,0.8) 100%)',
+                    },
+                    // Added keyframes for animations
+                    keyframes: {
+                        'pulse-glow': {
+                            '0%, 100%': { opacity: '0.15', transform: 'scale(1)' },
+                            '50%': { opacity: '0.25', transform: 'scale(1.05)' },
+                        },
+                        'subtle-float': {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-5px)' },
+                        },
+                    },
+                    animation: {
+                        'pulse-glow': 'pulse-glow 8s ease-in-out infinite alternate',
+                        'subtle-float': 'subtle-float 5s ease-in-out infinite alternate',
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        /* New Keyframes - Defined in config, but keeping here for legacy/backup if config isn't fully loaded */
+        @keyframes pulse-glow {
+            0%, 100% {
+                opacity: 0.15;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.25;
+                transform: scale(1.05);
+            }
+        }
+
+        @keyframes subtle-float {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-5px);
+            }
+        }
+
+        /* Enhanced Glass Navigation */
+        .glass-nav {
+            background: rgba(10, 10, 10, 0.8); /* Slightly more opaque */
+            backdrop-filter: blur(15px); /* Stronger blur */
+            -webkit-backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1); /* Slightly more visible separator */
+        }
+        
+        /* 3D Perspective Adjustments */
+        .perspective-container {
+            perspective: 1500px; /* Reduced for more dramatic effect */
+        }
+        
+        .card-3d-left {
+            transform: rotateY(15deg) scale(0.9) translateY(0);
+            transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1); /* Smoother transition */
+        }
+        
+        .card-3d-right {
+            transform: rotateY(-15deg) scale(0.9) translateY(0);
+            transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        
+        .card-3d-center {
+            transform: translateZ(80px) scale(1.1); /* More forward */
+            z-index: 10;
+            box-shadow: 0 40px 80px rgba(0,0,0,0.8), 0 0 40px rgba(253, 185, 48, 0.25); /* Stronger shadow/glow */
+            transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .card-3d-left:hover, .card-3d-right:hover {
+            transform: rotateY(0deg) scale(1.05) translateY(-10px); /* Lift and straighten on hover */
+            z-index: 20;
+        }
+        
+        .card-3d-center:hover {
+            transform: translateZ(100px) scale(1.15); /* Lift center card on hover */
+        }
+
+        /* Enhanced Text Glow */
+        .text-glow {
+            text-shadow: 0 0 25px rgba(253, 185, 48, 0.5), 0 0 50px rgba(253, 185, 48, 0.2);
+        }
+
+        /* Enhanced Gold Border Gradient */
+        .gold-border-gradient {
+            background: linear-gradient(#131313, #131313) padding-box,
+                        linear-gradient(135deg, #fdb930, rgba(253, 185, 48, 0.2) 60%, rgba(253, 185, 48, 0)) border-box; /* More pronounced gradient */
+            border: 2px solid transparent; /* Increased border size */
+            transition: all 0.5s ease-out; /* Added transition for smoother effects */
+        }
+
+        .gold-border-gradient:hover {
+             box-shadow: 0 20px 40px rgba(253, 185, 48, 0.2);
+        }
+        
+        /* Hide scrollbar for carousel */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-background-dark text-white font-display overflow-x-hidden selection:bg-primary selection:text-black">
+<!-- Navigation -->
+<nav class="fixed top-0 left-0 w-full z-50 glass-nav transition-all duration-300">
+<div class="max-w-[1440px] mx-auto px-6 h-20 flex items-center justify-between">
+<!-- Logo -->
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center border border-primary/30 text-primary">
+<span class="material-symbols-outlined text-2xl">diamond</span>
+</div>
+<span class="text-2xl font-bold tracking-tight text-white">Pryzen</span>
+</div>
+<!-- Center Links -->
+<div class="hidden md:flex items-center gap-10">
+<a class="text-sm font-medium text-white hover:text-primary transition-colors" href="#">Home</a>
+<a class="text-sm font-medium text-white/70 hover:text-white transition-colors" href="#">Beta</a>
+<a class="text-sm font-medium text-white/70 hover:text-white transition-colors" href="#">Boutique</a>
+</div>
+<!-- CTA -->
+<button class="bg-primary hover:bg-white hover:text-black text-background-dark font-bold text-sm px-6 py-2.5 rounded-full transition-all duration-300 shadow-[0_0_15px_rgba(253,185,48,0.4)] hover:shadow-[0_0_25px_rgba(255,255,255,0.4)] hover:scale-[1.03] active:scale-[0.97]">
+                Join Pryzen
+            </button>
+</div>
+</nav>
+<!-- Hero Section -->
+<header class="relative min-h-screen pt-32 pb-20 px-6 flex flex-col items-center justify-center bg-hero-gradient overflow-hidden">
+<!-- Ambient Background Lights - Enhanced with subtle animation -->
+<div class="absolute top-0 left-1/4 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[120px] pointer-events-none animate-[pulse-glow_8s_ease-in-out_infinite_alternate]"></div>
+<div class="absolute bottom-0 right-1/4 w-[600px] h-[600px] bg-navy-dark/40 rounded-full blur-[100px] pointer-events-none animate-[pulse-glow_10s_ease-in-out_infinite]" style="animation-delay: 2s;"></div>
+<!-- Hero Content -->
+<div class="relative z-10 flex flex-col items-center text-center max-w-4xl mx-auto mb-16">
+<span class="inline-block py-1 px-4 rounded-full border border-primary/30 bg-primary/5 text-primary text-xs font-bold tracking-widest uppercase mb-6 animate-pulse">
+                Private Beta • Limited Spots
+            </span>
+<h1 class="text-5xl md:text-7xl lg:text-[80px] font-bold leading-[1.1] tracking-tight text-[#E6D7B8] mb-6 text-glow">
+                NFT MARKETPLACE
+            </h1>
+<p class="text-lg md:text-xl text-white/60 max-w-2xl mb-10 font-light">
+                Discover, collect, and trade exclusive NFTs in a premium ecosystem designed for digital connoisseurs.
+            </p>
+<button class="group relative flex items-center justify-center gap-2 bg-primary text-background-dark font-bold text-base px-10 py-4 rounded-full shadow-[0_0_20px_rgba(253,185,48,0.5)] hover:shadow-[0_0_35px_rgba(253,185,48,0.7)] hover:scale-[1.05] active:scale-[1.0] transition-all duration-300">
+<span>Join Private Beta</span>
+<span class="material-symbols-outlined text-lg group-hover:translate-x-1 transition-transform">arrow_forward</span>
+</button>
+</div>
+<!-- 3D Perspective Cards - Added subtle float animation -->
+<div class="relative w-full max-w-[1200px] mx-auto h-[400px] md:h-[500px] perspective-container flex justify-center items-center mt-8">
+<!-- Left Card -->
+<div class="absolute left-[5%] md:left-[15%] w-[280px] md:w-[340px] aspect-[3/4] rounded-3xl p-[1px] bg-gradient-to-br from-primary/40 to-transparent card-3d-left shadow-2xl bg-surface-dark group cursor-pointer animate-[subtle-float_6s_ease-in-out_infinite_alternate]">
+<div class="h-full w-full rounded-[23px] bg-navy-dark overflow-hidden relative">
+<div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1634152962476-4b8a00e1915c?q=80&amp;w=800&amp;auto=format&amp;fit=crop')] bg-cover bg-center opacity-80 group-hover:opacity-100 transition-opacity" data-alt="Abstract 3D geometric shapes with blue lighting"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
+<div class="absolute bottom-6 left-6">
+<h3 class="text-xl font-bold text-white mb-1">Cyber Artifact #04</h3>
+<p class="text-primary text-sm">3.4 ETH</p>
+</div>
+</div>
+</div>
+<!-- Right Card -->
+<div class="absolute right-[5%] md:right-[15%] w-[280px] md:w-[340px] aspect-[3/4] rounded-3xl p-[1px] bg-gradient-to-bl from-primary/40 to-transparent card-3d-right shadow-2xl bg-surface-dark group cursor-pointer animate-[subtle-float_7s_ease-in-out_infinite_alternate]" style="animation-delay: -1.5s;">
+<div class="h-full w-full rounded-[23px] bg-navy-dark overflow-hidden relative">
+<div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?q=80&amp;w=800&amp;auto=format&amp;fit=crop')] bg-cover bg-center opacity-80 group-hover:opacity-100 transition-opacity" data-alt="Futuristic golden ring floating in dark space"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
+<div class="absolute bottom-6 left-6">
+<h3 class="text-xl font-bold text-white mb-1">Golden Ring</h3>
+<p class="text-primary text-sm">5.1 ETH</p>
+</div>
+</div>
+</div>
+<!-- Center Card -->
+<div class="relative w-[300px] md:w-[380px] aspect-[3/4] rounded-3xl p-[2px] bg-gradient-to-b from-primary via-primary/50 to-transparent card-3d-center bg-surface-dark animate-[subtle-float_5s_ease-in-out_infinite_alternate]" style="animation-delay: 0.5s;">
+<div class="h-full w-full rounded-[22px] bg-[#0A1016] overflow-hidden relative flex flex-col">
+<!-- Image Area -->
+<div class="h-[70%] w-full bg-[url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&amp;w=800&amp;auto=format&amp;fit=crop')] bg-cover bg-center" data-alt="Detailed 3D rendering of a golden medallion with glowing core">
+<div class="absolute inset-0 bg-gradient-to-b from-transparent to-[#0A1016]"></div>
+</div>
+<!-- Card Content -->
+<div class="flex-1 px-6 pb-6 flex flex-col justify-end relative z-10">
+<div class="flex items-center gap-2 mb-3">
+<div class="w-6 h-6 rounded-full bg-primary flex items-center justify-center text-black text-[10px] font-bold">
+<span class="material-symbols-outlined text-sm">verified</span>
+</div>
+<span class="text-xs text-primary font-medium tracking-widest uppercase">Rare Item</span>
+</div>
+<h2 class="text-2xl font-bold text-white mb-2">Imperial Medallion</h2>
+<div class="flex items-center justify-between border-t border-white/10 pt-4 mt-2">
+<div>
+<p class="text-xs text-white/50 mb-0.5">Current Bid</p>
+<p class="text-lg font-bold text-white">12.5 ETH</p>
+</div>
+<button class="bg-white/10 hover:bg-white text-white hover:text-black font-semibold text-sm px-4 py-2 rounded-full transition-colors hover:shadow-primary/30 hover:shadow-md">
+                                Place Bid
+                            </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</header>
+<!-- Featured Collections -->
+<section class="py-24 md:py-32 px-6 max-w-[1440px] mx-auto">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
+<div>
+<h2 class="text-4xl md:text-5xl font-bold text-white mb-4">Featured Collections</h2>
+<p class="text-white/60 max-w-md">Curated selections from the world's top digital artists and creators.</p>
+</div>
+<a class="flex items-center gap-2 text-primary font-medium hover:text-white transition-colors group" href="#">
+                View All Collections
+                <span class="material-symbols-outlined group-hover:translate-x-1 transition-transform">arrow_forward</span>
+</a>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+<!-- Collection Card 1 - Enhanced hover effect (Note: custom CSS `gold-border-gradient:hover` handles the shadow) -->
+<div class="gold-border-gradient rounded-2xl p-4 group hover:-translate-y-3 transition-all duration-500 cursor-pointer">
+<div class="h-64 rounded-xl bg-cover bg-center mb-4 relative overflow-hidden" data-alt="Abstract colorful fluid waves" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuA3f5W5NcyPkj6GvVklye5GshC4kY8K-3oEzoBsOBkeFVr91q_hUjZBqnG7SlOA2BCsoHA1quyx44B7GLuNNm2PM0MZtxqUWEwbb6D_w4bOgIcrAAIIMrt_aPdyMvybt5WqYcAdQImDHV3fJkrjwZVsSpZWBll6Zvea9Etq11E0RQIbofqLJa25AOLKqyQYcQu3Rjw1YEWNQAnND502XQLtmDcPciLgzSycpS_YIylK9MKK5YotH2m4VWaggjkmpwzWM6PEqTegesk')">
+<div class="absolute inset-0 bg-black/20 group-hover:bg-transparent transition-colors"></div>
+<div class="absolute bottom-3 left-3 bg-black/60 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-white border border-white/10">
+                        10K Items
+                    </div>
+</div>
+<div class="flex items-start justify-between">
+<div>
+<h3 class="text-xl font-bold text-white group-hover:text-primary transition-colors">Ethereal Dreams</h3>
+<div class="flex items-center gap-2 mt-2">
+<img alt="Creator Avatar" class="w-6 h-6 rounded-full border border-white/20" data-alt="Portrait of a young woman" src="https://lh3.googleusercontent.com/aida-public/AB6AXuATp1GC-KSQRG1SltvaYUs3AuChR6YdZsSn7Q6T0m0LyvuCCnoZe7Ax-NNwCw8EohujZ3zM613UB-crWkzqFX6qboVjwb1S5p4mXS8KjRMgnnSPtoF8-o337MS10nAUtI9QoGO7HDQkT7iZHQTHcW9UM19to74fZHf9LIN1Z26FTCAJn3LNMzSOgXUD9M_x974c5KGXbUhsVadA_vklIPF7yHuDBbsjQn63U7IEyu937txFtw51id7F4bHE6arj0FCNRRhlINxZHsc"/>
+<span class="text-sm text-white/60">by Sarah Jenkins</span>
+</div>
+</div>
+<div class="text-right">
+<p class="text-xs text-white/50 mb-0.5">Floor</p>
+<p class="text-primary font-bold">0.85 ETH</p>
+</div>
+</div>
+</div>
+<!-- Collection Card 2 -->
+<div class="gold-border-gradient rounded-2xl p-4 group hover:-translate-y-3 transition-all duration-500 cursor-pointer">
+<div class="h-64 rounded-xl bg-cover bg-center mb-4 relative overflow-hidden" data-alt="3D render of metallic geometric shapes" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBFYqrBHwJhPrKQVzBIPBVLPcL70VKoV1amCaHAlorABBMjxd70-kmCNmoe5XJ4S3kNC4_Tqdmr6hLNTtibGqfdbtWHUKtXvpc3Q3K_XBqx2lueEQZvk-mTjdgQXBBSoX_ReIdrlqZ808gqjSk12Pms5fT00EH9PiM4xyuv5uHYANidPuDvQ8wRdBkW7k5qYwbj3pyKEVMuTWmtDFTWurvK1ZOVHzPGapT7pC7poP6FHrSbnPxqqCGDEA9gunaEkz_enIMKLBeHn6s')">
+<div class="absolute inset-0 bg-black/20 group-hover:bg-transparent transition-colors"></div>
+<div class="absolute bottom-3 left-3 bg-black/60 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-white border border-white/10">
+                        5K Items
+                    </div>
+</div>
+<div class="flex items-start justify-between">
+<div>
+<h3 class="text-xl font-bold text-white group-hover:text-primary transition-colors">Metal Heads</h3>
+<div class="flex items-center gap-2 mt-2">
+<img alt="Creator Avatar" class="w-6 h-6 rounded-full border border-white/20" data-alt="Portrait of a smiling man" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDfU2moC-QNzdRPeDnqjruZqPIDqD2gndz-s2q1XFRXOfuEGAIX6si4ZOtn6CKQkbdq22ENIQ2J3yttWwsV_mMSA2uQKrCrs-e0R7k9pyjT_lvubOOKTn82KVd3fZKccvhl3UAQsP3Vqmy6_Bx7YxELc27Ipgsz7qyeD-1Aj__paXa0l-eZNMrefx9VawUnjWZKy0SHI2jThmV4nK-CNimaNN10kssbcT3b9F6J04S7FweuiAzgshdA-sQyMGkHyAs35i6kVhRKgd0"/>
+<span class="text-sm text-white/60">by Rob Stone</span>
+</div>
+</div>
+<div class="text-right">
+<p class="text-xs text-white/50 mb-0.5">Floor</p>
+<p class="text-primary font-bold">2.1 ETH</p>
+</div>
+</div>
+</div>
+<!-- Collection Card 3 -->
+<div class="gold-border-gradient rounded-2xl p-4 group hover:-translate-y-3 transition-all duration-500 cursor-pointer">
+<div class="h-64 rounded-xl bg-cover bg-center mb-4 relative overflow-hidden" data-alt="Neon cyberpunk cityscape illustration" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAol9_yrAUPax2DRhDVA9TuOQVRVc6-YfpbI-mUtL6DvFHMLlQICB5J12IRbny8P2NWyuhBJOnGmK3mtwx4SK7nr7QbPIJEAQAw9ajY6jbJFpoWo_92ITgCzoBx08b5VVK-MGCpErkhxGiWd0wKG_iD1wYRjI9SceN4hKi3eT9O7PEpL58ArbiGezA8zGcoYPoPJgb5YO9WHpU_BW3INL15ChG6ek087FrBWM9VUHIZyuqcWZc1nANO9jrko8NcQLFK0odCD3sJFRo')">
+<div class="absolute inset-0 bg-black/20 group-hover:bg-transparent transition-colors"></div>
+<div class="absolute bottom-3 left-3 bg-black/60 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-white border border-white/10">
+                        2.5K Items
+                    </div>
+</div>
+<div class="flex items-start justify-between">
+<div>
+<h3 class="text-xl font-bold text-white group-hover:text-primary transition-colors">Neon Nights</h3>
+<div class="flex items-center gap-2 mt-2">
+<img alt="Creator Avatar" class="w-6 h-6 rounded-full border border-white/20" data-alt="Portrait of a woman" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCO9AFeuNrIFU_2lYpBFcqaWkhBZehbzKwqesobw7sWJ53xwn2Wdhu7651I6S-_FxjsqJsvatGep3AwPj7SEZ2f7kgIYSYlGQ4oaaQhGh0wiPbsa1qyTHvCMDSR7L2YbvboWTdhOli1uKXyasyoKoIV2rcmqsU7kQY5JOCFLhBD8tXOf6IiA9aTTdGtl8TGIAAsEO5zE7v0_IZ4-P5CQSpLQoK1qGnmkMvaUcgHpv6Ymq4y_sWHWsXhZyvw3vngxHKdS3dzZ_MlDIg"/>
+<span class="text-sm text-white/60">by DigiArt</span>
+</div>
+</div>
+<div class="text-right">
+<p class="text-xs text-white/50 mb-0.5">Floor</p>
+<p class="text-primary font-bold">1.4 ETH</p>
+</div>
+</div>
+</div>
+<!-- Collection Card 4 -->
+<div class="gold-border-gradient rounded-2xl p-4 group hover:-translate-y-3 transition-all duration-500 cursor-pointer">
+<div class="h-64 rounded-xl bg-cover bg-center mb-4 relative overflow-hidden" data-alt="Abstract swirling colors" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuA79au4FZhjcdGLxgsu8nkbHfaOW7BQ70HsfXFPvPT1YdxTmatnIpekjEld-HnJMwU9n0PVV1iQj-PTYBLF03X4V_eSsvDpXNJSIyns1bKYpFVGDteNs0W-hpdgdcMQz7TYtf_VHG-w4B65WDyL_dqE5k38GLew4j9uOYAPwbNS6TnqN4P3Sov0NZSW8dDXxg_goYasXMTgPV8OS0fcraSv6MlhhDeNlpB-HHpIZDq0QBCXSY5lKjoVuXrl8sbNX-seS4l31utrelY')">
+<div class="absolute inset-0 bg-black/20 group-hover:bg-transparent transition-colors"></div>
+<div class="absolute bottom-3 left-3 bg-black/60 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-white border border-white/10">
+                        888 Items
+                    </div>
+</div>
+<div class="flex items-start justify-between">
+<div>
+<h3 class="text-xl font-bold text-white group-hover:text-primary transition-colors">Liquid Souls</h3>
+<div class="flex items-center gap-2 mt-2">
+<img alt="Creator Avatar" class="w-6 h-6 rounded-full border border-white/20" data-alt="Portrait of a man" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAJu-W7dza4-D8I7wpc-WHrQl9HRibJmhwSLJ6gRt-UXhePIabfiK_ACPT-5aKFwZXI_Nge6agEXhmgHZl0-8Hf450s7zp80fWTLgrZOfmFXDc__bzLjxFku_6tnECrDMdIVNaW_62o2qLpBTn3zxFdl78YPPyNUQ-LiHxQxDvRlEYZ0zmgZNMehMwyBidZZ5o0mSBLwe4rbH2rFhfg6tzzluzDudsMyBDb8jSWgXdIzEoLShDXKUzvw9H7vodS2DhB1yJFNwYOmB4"/>
+<span class="text-sm text-white/60">by FlowMaster</span>
+</div>
+</div>
+<div class="text-right">
+<p class="text-xs text-white/50 mb-0.5">Floor</p>
+<p class="text-primary font-bold">0.55 ETH</p>
+</div>
+</div>
+</div>
+<!-- Collection Card 5 -->
+<div class="gold-border-gradient rounded-2xl p-4 group hover:-translate-y-3 transition-all duration-500 cursor-pointer">
+<div class="h-64 rounded-xl bg-cover bg-center mb-4 relative overflow-hidden" data-alt="Cryptocurrency abstract art" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAMQaljnj8gbFHuxldODk3oXuCpxETIjT7xgT4GdeF47NfVNZ548Om5I78TCBYdwT8xz1WQYJYaj-VawTp0PZtgOobo3vHizc-FsN6byUpmLCJmNgV1XCjgdFNDtSDLDzhKd0X0i3Tp-fzc0lQSQelwiUjQAfimtPlYm5UHyHLVJkUJYhGVGF5XeCd2HC6zwxg9DjoTeVrHn3Cz1tz1jPnQdy55DtNWdpLNpmqU1BrLraDK7mPHChU5T4GrRdtgl2kxPj4pcsDCdLU')">
+<div class="absolute inset-0 bg-black/20 group-hover:bg-transparent transition-colors"></div>
+<div class="absolute bottom-3 left-3 bg-black/60 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-white border border-white/10">
+                        12K Items
+                    </div>
+</div>
+<div class="flex items-start justify-between">
+<div>
+<h3 class="text-xl font-bold text-white group-hover:text-primary transition-colors">Crypto Punks 2.0</h3>
+<div class="flex items-center gap-2 mt-2">
+<img alt="Creator Avatar" class="w-6 h-6 rounded-full border border-white/20" data-alt="Portrait of a man" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB-NHpxpTDIhzDDLydTgJRmEq2YkQmYxf8dfHHuW4gizNsB8K7OSgR2Q1yKHO1t9uoKlB8VpfFDLKm5LxV7cgLr3U4DnVcrqOBJSKtTlbRTT66LoufMgLlLFIJ0cjjj-uq7_Rry__vt2zo4Hxt4J_e6AMP5bBUJgjD7nHAbYTbc6ufHbNsXOW7GXYehb0R0B5bwhpFf7TAl8aw3Wj9xstPa228f0gtwDLJVe5xEGwx60UgOQioXW25KiXocTb_bhKbOKX4UcOMbWNg"/>
+<span class="text-sm text-white/60">by PixelKing</span>
+</div>
+</div>
+<div class="text-right">
+<p class="text-xs text-white/50 mb-0.5">Floor</p>
+<p class="text-primary font-bold">18.5 ETH</p>
+</div>
+</div>
+</div>
+<!-- Collection Card 6 -->
+<div class="gold-border-gradient rounded-2xl p-4 group hover:-translate-y-3 transition-all duration-500 cursor-pointer">
+<div class="h-64 rounded-xl bg-cover bg-center mb-4 relative overflow-hidden" data-alt="Colorful light refraction on dark background" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDA8WPuW0JPyyD4Fe_Klz8R-6Jiv_0uf7sUbgb4Y1IS5jfDGY2jiRlrhtw5MSrSbZMmTOZmtIwdRXNafFe_LGpvkSZpKDdtbULEokM-X2CTeLxrmpSo-ljs5n45pgz1dJXEw4lQXzgdRjtqY-xeVvPB-hhCYX_PVK6OoHGtgNwBHgsYe7pqrUZ-eFG4he7sWmNO4A0PbpJDgehidYBeaPuP1e36Am5zbCjOMd8x2Q6_q_Aoxt_s2K4AgqXrh03Ih-yOHITanmcg89M')">
+<div class="absolute inset-0 bg-black/20 group-hover:bg-transparent transition-colors"></div>
+<div class="absolute bottom-3 left-3 bg-black/60 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-white border border-white/10">
+                        333 Items
+                    </div>
+</div>
+<div class="flex items-start justify-between">
+<div>
+<h3 class="text-xl font-bold text-white group-hover:text-primary transition-colors">Prismatics</h3>
+<div class="flex items-center gap-2 mt-2">
+<img alt="Creator Avatar" class="w-6 h-6 rounded-full border border-white/20" data-alt="Portrait of a woman" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDSE3LD7m7F6vY4f_iH9MHgAvoRmYPRmqRbqm9SPIKrtJLyjNcc85vl9v8qoDDEOrd0snO7hESfBYWfpYl11UvupGQ9D645nz9ORwQy7MexputEwISrfW8izDBW42ELFi9VXSyeN00fpjlRxTV6x4ZrysGvdJ4JM-gSIhq03jyZe6cO_1403oTPyYE37OaeptNCbvg8h-MiDobC9qlD6n1tb1hy_Zttnbx1BTeKM-pR74PF_UMnDV_SqkhRuTF69PSzE7ywUs6lolM"/>
+<span class="text-sm text-white/60">by LightBender</span>
+</div>
+</div>
+<div class="text-right">
+<p class="text-xs text-white/50 mb-0.5">Floor</p>
+<p class="text-primary font-bold">5.2 ETH</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Trending NFTs Carousel - Enhanced hover and shadows -->
+<section class="py-24 bg-gradient-to-b from-[#0A0A0A] to-[#131313] border-t border-white/5">
+<div class="max-w-[1440px] mx-auto px-6">
+<div class="flex items-center justify-between mb-12">
+<h2 class="text-3xl font-bold flex items-center gap-3">
+<span class="material-symbols-outlined text-primary">trending_up</span>
+                    Trending Now
+                </h2>
+<div class="flex gap-2">
+<button class="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center hover:bg-primary hover:border-primary hover:text-black transition-colors">
+<span class="material-symbols-outlined">chevron_left</span>
+</button>
+<button class="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center hover:bg-primary hover:border-primary hover:text-black transition-colors">
+<span class="material-symbols-outlined">chevron_right</span>
+</button>
+</div>
+</div>
+<div class="flex overflow-x-auto gap-6 pb-8 no-scrollbar snap-x snap-mandatory">
+<!-- Trending Item 1 -->
+<div class="min-w-[300px] bg-surface-dark border border-white/10 rounded-2xl p-3 snap-start hover:border-primary/50 hover:shadow-xl hover:shadow-primary/10 transition-all duration-300 cursor-pointer">
+<div class="aspect-square rounded-xl bg-cover bg-center mb-4 relative" data-alt="3D abstract character head" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCEZQc8uWIQiUPhvOvh5BnmzFvXJBQMHY-08x8IXokTV1R00luVN6K6vGMuuLczN3O9asEO6PubTkiJL4Zue1vMiBz-DXPV4gGvZtaYOKyVJFD0JBuXG5KNwPGUfu5HjKf4frL4mdmrrRQRLhI3syPe5y3xfYtVglM3gm7SPe-QJSC1EmiWunwp3943H-gZ1C_ASKVCWFGnnONVBcePx6ik72JUdeYCOjDicZ7GHkc52Q8i8U2iAuTjwBKXSL37VaTEoNyuLpTuzys')">
+<div class="absolute top-3 right-3 bg-black/60 px-2 py-1 rounded-md text-xs font-bold text-primary border border-primary/20">#1 Trending</div>
+</div>
+<h3 class="font-bold text-lg mb-1">Ape King #3402</h3>
+<p class="text-white/50 text-sm mb-4">Bored Ape Club</p>
+<div class="flex items-center justify-between">
+<span class="text-lg font-bold text-white">45.5 ETH</span>
+<button class="bg-primary text-black text-xs font-bold px-4 py-2 rounded-full hover:bg-white transition-colors hover:scale-105 active:scale-95">Buy Now</button>
+</div>
+</div>
+<!-- Trending Item 2 -->
+<div class="min-w-[300px] bg-surface-dark border border-white/10 rounded-2xl p-3 snap-start hover:border-primary/50 hover:shadow-xl hover:shadow-primary/10 transition-all duration-300 cursor-pointer">
+<div class="aspect-square rounded-xl bg-cover bg-center mb-4 relative" data-alt="Golden coin render" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCIy4ZP_agrmWCNIPPye4tri9yyUA9wi8LmlBNUCia6Es-ro_VNifbnCKxXnILvKAL0i7zpV7oUdd4xKINZ5hfJJ4hbVvvcbb3kYKHMvr3BV92DrIlkRXsRHMMoqSX6FBiLrR9eHJMa5WbkJrM7O0U9pCkvy_-X5JMldczayRRPqeXT_Fk2jzFy0MG2dctdPcBmfqpdnKdbeCJ60zfdXEAW4tllTDsM_H8gP-AyPWWunqO1bxT42SgewwfT5XXcdKYxZzoBYCRofVg')"></div>
+<h3 class="font-bold text-lg mb-1">Golden Token</h3>
+<p class="text-white/50 text-sm mb-4">Meta Coins</p>
+<div class="flex items-center justify-between">
+<span class="text-lg font-bold text-white">2.5 ETH</span>
+<button class="bg-primary text-black text-xs font-bold px-4 py-2 rounded-full hover:bg-white transition-colors hover:scale-105 active:scale-95">Buy Now</button>
+</div>
+</div>
+<!-- Trending Item 3 -->
+<div class="min-w-[300px] bg-surface-dark border border-white/10 rounded-2xl p-3 snap-start hover:border-primary/50 hover:shadow-xl hover:shadow-primary/10 transition-all duration-300 cursor-pointer">
+<div class="aspect-square rounded-xl bg-cover bg-center mb-4 relative" data-alt="Futuristic helmet" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCHFBJ5kFQ_4LV8QKtee9lhjUV5-QLfAhg6LaD9EqJqb3sLnhrf6kZU2HVR0QbUo-48NJW2Og2gxZZfz6leVdwZM8sajnBpFiq9QISTIEfA28BiYXNfWOjomVpmQqraAEFkHOpDlyrN_W_FVWGDPEtBjK-FdSh0mHGtreu72GYSR7sjLisgE3VUmZHgI3bFhPU140nQprEVIQ9pQfOWeUebMgdxIkyrPML7FEVubD31peOtdXMDrd3ZEhtW9FkvZIeLrj2_LOnEpBI')"></div>
+<h3 class="font-bold text-lg mb-1">Space Helmet</h3>
+<p class="text-white/50 text-sm mb-4">Star Atlas Gear</p>
+<div class="flex items-center justify-between">
+<span class="text-lg font-bold text-white">0.9 ETH</span>
+<button class="bg-primary text-black text-xs font-bold px-4 py-2 rounded-full hover:bg-white transition-colors hover:scale-105 active:scale-95">Buy Now</button>
+</div>
+</div>
+<!-- Trending Item 4 -->
+<div class="min-w-[300px] bg-surface-dark border border-white/10 rounded-2xl p-3 snap-start hover:border-primary/50 hover:shadow-xl hover:shadow-primary/10 transition-all duration-300 cursor-pointer">
+<div class="aspect-square rounded-xl bg-cover bg-center mb-4 relative" data-alt="Abstract colorful glitch art" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDeVHZq9bsIhLv8zwHrs9Z2lWIPZ0RahwzF3SKh4yXRUvXktvcDkSkJYT65SX1bv7CKqgGrsXtNSYZCc8TrCApWkynixku-rSujq3b8BCbhv7jwJAqfCIdbD3ERCBCI_F5z6mRFdpGvEPqz9W4UtQ0B3gK_XeQoCsEiXwUSmQHh_j1oLwdDeTYLbwvPJYfgVCJc0z9qYyf_pF0eKOWpWaau3pHeC67KMImu5-yA3Zvx6IyL4uvJX-I07fh4ii7HkKyIWYBeJwh5Zs8')"></div>
+<h3 class="font-bold text-lg mb-1">Glitch #99</h3>
+<p class="text-white/50 text-sm mb-4">Glitch Art Series</p>
+<div class="flex items-center justify-between">
+<span class="text-lg font-bold text-white">1.2 ETH</span>
+<button class="bg-primary text-black text-xs font-bold px-4 py-2 rounded-full hover:bg-white transition-colors hover:scale-105 active:scale-95">Buy Now</button>
+</div>
+</div>
+<!-- Trending Item 5 -->
+<div class="min-w-[300px] bg-surface-dark border border-white/10 rounded-2xl p-3 snap-start hover:border-primary/50 hover:shadow-xl hover:shadow-primary/10 transition-all duration-300 cursor-pointer">
+<div class="aspect-square rounded-xl bg-cover bg-center mb-4 relative" data-alt="Stylized voxel character" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD0pqb4SIwHD3jlk3F5tyBJJmaZVCLAUbQ88DLIiTXt2Q-Yr0_5sAs4f8HnsARkBx2-hhl_3n-HTccVDJ561pj19WYpeJ6TXmM57kVWJMhGQrJEd3LBqlLFGgtEawluguoHjdFpAj0waQT9Mj3Xk-ktIzSN-xQUqfgcIS3JlOjdsPtusSvaknRjkOGNy6d4qCKLva7cFtoUjzHHhQNVJUctWezYyjKvsV0Pt04zXhE_Vat_W0BSWDy7T9hRg7Zle-wTZ-bAvGIDg2o')"></div>
+<h3 class="font-bold text-lg mb-1">Voxel Villager</h3>
+<p class="text-white/50 text-sm mb-4">Voxel World</p>
+<div class="flex items-center justify-between">
+<span class="text-lg font-bold text-white">0.3 ETH</span>
+<button class="bg-primary text-black text-xs font-bold px-4 py-2 rounded-full hover:bg-white transition-colors hover:scale-105 active:scale-95">Buy Now</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- How It Works - Enhanced icons with better hover and inner animation -->
+<section class="py-32 px-6 max-w-[1440px] mx-auto relative overflow-hidden">
+<h2 class="text-4xl md:text-5xl font-bold text-center mb-20 text-white">How It Works</h2>
+<div class="grid grid-cols-1 md:grid-cols-4 gap-8 relative z-10">
+<!-- Connecting Line (Desktop) -->
+<div class="hidden md:block absolute top-10 left-[12%] right-[12%] h-[2px] bg-gradient-to-r from-transparent via-primary/50 to-transparent -z-10"></div>
+<!-- Step 1 -->
+<div class="flex flex-col items-center text-center group">
+<div class="w-20 h-20 rounded-full bg-surface-dark border-2 border-primary/30 flex items-center justify-center mb-6 relative z-10 group-hover:border-primary group-hover:scale-110 transition-all duration-500 ease-out shadow-[0_0_15px_rgba(253,185,48,0.1)] group-hover:shadow-[0_0_35px_rgba(253,185,48,0.5)]">
+<span class="material-symbols-outlined text-3xl text-primary group-hover:animate-pulse">account_balance_wallet</span>
+<div class="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-primary flex items-center justify-center text-black font-bold text-sm">1</div>
+</div>
+<h3 class="text-xl font-bold text-white mb-2">Connect Wallet</h3>
+<p class="text-white/60 text-sm">Link your secure crypto wallet to start your journey.</p>
+</div>
+<!-- Step 2 -->
+<div class="flex flex-col items-center text-center group">
+<div class="w-20 h-20 rounded-full bg-surface-dark border-2 border-primary/30 flex items-center justify-center mb-6 relative z-10 group-hover:border-primary group-hover:scale-110 transition-all duration-500 ease-out shadow-[0_0_15px_rgba(253,185,48,0.1)] group-hover:shadow-[0_0_35px_rgba(253,185,48,0.5)]">
+<span class="material-symbols-outlined text-3xl text-primary group-hover:animate-pulse">grid_view</span>
+<div class="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-primary flex items-center justify-center text-black font-bold text-sm">2</div>
+</div>
+<h3 class="text-xl font-bold text-white mb-2">Browse Collections</h3>
+<p class="text-white/60 text-sm">Explore verified premium collections from top artists.</p>
+</div>
+<!-- Step 3 -->
+<div class="flex flex-col items-center text-center group">
+<div class="w-20 h-20 rounded-full bg-surface-dark border-2 border-primary/30 flex items-center justify-center mb-6 relative z-10 group-hover:border-primary group-hover:scale-110 transition-all duration-500 ease-out shadow-[0_0_15px_rgba(253,185,48,0.1)] group-hover:shadow-[0_0_35px_rgba(253,185,48,0.5)]">
+<span class="material-symbols-outlined text-3xl text-primary group-hover:animate-pulse">swap_horiz</span>
+<div class="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-primary flex items-center justify-center text-black font-bold text-sm">3</div>
+</div>
+<h3 class="text-xl font-bold text-white mb-2">Trade NFTs</h3>
+<p class="text-white/60 text-sm">Buy, sell, or auction your assets instantly and securely.</p>
+</div>
+<!-- Step 4 -->
+<div class="flex flex-col items-center text-center group">
+<div class="w-20 h-20 rounded-full bg-surface-dark border-2 border-primary/30 flex items-center justify-center mb-6 relative z-10 group-hover:border-primary group-hover:scale-110 transition-all duration-500 ease-out shadow-[0_0_15px_rgba(253,185,48,0.1)] group-hover:shadow-[0_0_35px_rgba(253,185,48,0.5)]">
+<span class="material-symbols-outlined text-3xl text-primary group-hover:animate-pulse">collections_bookmark</span>
+<div class="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-primary flex items-center justify-center text-black font-bold text-sm">4</div>
+</div>
+<h3 class="text-xl font-bold text-white mb-2">Build Collection</h3>
+<p class="text-white/60 text-sm">Curate your personal gallery and gain exclusive rewards.</p>
+</div>
+</div>
+</section>
+<!-- Footer -->
+<footer class="bg-black border-t border-white/10 pt-20 pb-10">
+<div class="max-w-[1440px] mx-auto px-6">
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12 mb-16">
+<!-- Brand Column -->
+<div class="lg:col-span-2">
+<div class="flex items-center gap-3 mb-6">
+<div class="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center border border-primary/30 text-primary">
+<span class="material-symbols-outlined text-lg">diamond</span>
+</div>
+<span class="text-2xl font-bold tracking-tight text-white">Pryzen</span>
+</div>
+<p class="text-white/50 mb-8 max-w-sm">
+                        The premier marketplace for exclusive digital assets. Join the revolution of ownership and creativity on the blockchain.
+                    </p>
+<div class="flex gap-4">
+<a class="w-10 h-10 rounded-full bg-white/5 hover:bg-primary hover:text-black hover:scale-110 transition-transform flex items-center justify-center" href="#">
+<svg class="w-5 h-5" fill="currentColor" viewbox="0 0 24 24"><path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"></path></svg>
+</a>
+<a class="w-10 h-10 rounded-full bg-white/5 hover:bg-primary hover:text-black hover:scale-110 transition-transform flex items-center justify-center" href="#">
+<svg class="w-5 h-5" fill="currentColor" viewbox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"></path></svg>
+</a>
+</div>
+</div>
+<!-- Column 2 -->
+<div>
+<h4 class="text-white font-bold mb-6">Marketplace</h4>
+<ul class="flex flex-col gap-4 text-white/60 text-sm">
+<li><a class="hover:text-primary transition-colors" href="#">All NFTs</a></li>
+<li><a class="hover:text-primary transition-colors" href="#">New</a></li>
+<li><a class="hover:text-primary transition-colors" href="#">Art</a></li>
+<li><a class="hover:text-primary transition-colors" href="#">Collectibles</a></li>
+<li><a class="hover:text-primary transition-colors" href="#">Music</a></li>
+</ul>
+</div>
+<!-- Column 3 -->
+<div>
+<h4 class="text-white font-bold mb-6">Resources</h4>
+<ul class="flex flex-col gap-4 text-white/60 text-sm">
+<li><a class="hover:text-primary transition-colors" href="#">Help Center</a></li>
+<li><a class="hover:text-primary transition-colors" href="#">Partners</a></li>
+<li><a class="hover:text-primary transition-colors" href="#">Blog</a></li>
+<li><a class="hover:text-primary transition-colors" href="#">Newsletter</a></li>
+</ul>
+</div>
+<!-- Column 4 -->
+<div>
+<h4 class="text-white font-bold mb-6">Company</h4>
+<ul class="flex flex-col gap-4 text-white/60 text-sm">
+<li><a class="hover:text-primary transition-colors" href="#">About Us</a></li>
+<li><a class="hover:text-primary transition-colors" href="#">Careers</a></li>
+<li><a class="hover:text-primary transition-colors" href="#">Support</a></li>
+<li><a class="hover:text-primary transition-colors" href="#">Contact</a></li>
+</ul>
+</div>
+</div>
+<div class="border-t border-white/5 pt-8 flex flex-col md:flex-row items-center justify-between text-xs text-white/40">
+<p>© 2024 Pryzen Marketplace. All rights reserved.</p>
+<div class="flex gap-6 mt-4 md:mt-0">
+<a class="hover:text-white" href="#">Privacy Policy</a>
+<a class="hover:text-white" href="#">Terms of Service</a>
+</div>
+</div>
+</div>
+</footer>
+</body></html>
